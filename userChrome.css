@@ -3,7 +3,7 @@
   outline-offset: -2px;
 }
 
-.tabbrowser-tab[data-depth-level] {
+:is(.tabbrowser-tab, tab-group)[data-depth-level] {
     --tree-step: 24px;
     --tree-line-x: calc(var(--tab-inline-padding, 8px) + 8px);
     --tree-line-color: color-mix(in srgb, currentColor 22%, transparent);
@@ -14,6 +14,15 @@
 
     & > .tab-stack {
         margin-inline-start: calc(var(--depth-level) * var(--tree-step));
+    }
+
+    &:is(tab-group) {
+        padding-inline-start: calc(var(--depth-level) * var(--tree-step));
+
+        & .tabbrowser-tab {
+            --depth-level: 0 !important;
+            &::before { display: none; }
+        }
     }
 
     &:not([data-depth-level="0"])::before {
@@ -30,9 +39,9 @@
     }
 }
 
-.tabbrowser-tab.foldable + .tabbrowser-tab::before {
-    inset-block-start: 0;
-    height: 50%;
+:is(.tabbrowser-tab,tab-group).foldable + :is(.tabbrowser-tab,tab-group)::before {
+    inset-block-start: 0 !important;
+    height: 50% !important;
 }
 
 .zen-vim-fold-btn {
@@ -60,13 +69,13 @@
         background-color: color-mix(in srgb, currentColor 15%, transparent);
     }
 
-    .tabbrowser-tab.folded & {
+    .folded & {
         rotate: 90deg;
     }
 }
 
-.tabbrowser-tab.folded-hidden {
-    display: none;
+.folded-hidden {
+    display: none !important;
     opacity: 0;
     transition: opacity 150ms ease, display 150ms allow-discrete;
 }

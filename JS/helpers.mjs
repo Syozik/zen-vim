@@ -44,7 +44,9 @@ export function getUrl(string) {
 export const triggeringPrincipal =
     Services.scriptSecurityManager.getSystemPrincipal();
 
-export function toggleFold(tab) {
+export function toggleFold(t) {
+    const tab = t.closest("tab-group") ?? t;
+    if (!tab.classList.contains("foldable")) return;
     const depthLevel = getDepth(tab);
     if (tab.classList.contains("folded")) {
         tab.classList.remove("folded");
@@ -73,8 +75,9 @@ export function toggleFold(tab) {
 
 export const DEPTH_KEY = "zen-vim-depth";
 
-export function getDepth(tab) {
-    if (!tab) return 0;
+export function getDepth(t) {
+    if (!t) return 0;
+    const tab = t.closest("tab-group") ?? t;
     return parseInt(tab.dataset.depthLevel ?? 0);
 }
 
@@ -82,7 +85,9 @@ export function setDepth(tab, depth) {
     if (tab.pinned) return;
     tab.dataset.depthLevel = depth;
     tab.style.setProperty("--depth-level", depth);
-    SessionStore.setCustomTabValue(tab, DEPTH_KEY, String(depth));
+    for (const t of tab.tabs ?? [tab]) { // tab might be a group
+        SessionStore.setCustomTabValue(t, DEPTH_KEY, String(depth));
+    }
 }
 
 export function getTranslationActor() {

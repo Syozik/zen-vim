@@ -19,7 +19,8 @@ function makeTabNotFoldable(tab) {
     tab.querySelector(".zen-vim-fold-btn")?.remove();
 }
 
-function promoteChildren(tab) {
+function promoteChildren(t) {
+    const tab = t.closest("tab-group") ?? t;
     const depth = getDepth(tab);
     let nextTab = tab.nextElementSibling;
     while (nextTab && getDepth(nextTab) > depth) {
@@ -29,7 +30,8 @@ function promoteChildren(tab) {
     makeTabNotFoldable(tab);
 }
 
-function promoteTab(tab, minDepth) {
+function promoteTab(t, minDepth) {
+    const tab = t.closest("tab-group") ?? t;
     const currentDepth = getDepth(tab);
     if (!currentDepth) return;
     let prevTab = tab.previousElementSibling;
@@ -95,15 +97,16 @@ export function setupTree() {
         return id;
     }
 
-    function restoreDepth(tab) {
-        const depth =
-            parseInt(SessionStore.getCustomTabValue(tab, DEPTH_KEY)) || 0;
+    function restoreDepth(t) {
+        const tab = t.closest("tab-group") ?? t;
+        const depth = parseInt(SessionStore.getCustomTabValue(t, DEPTH_KEY)) || 0;
         setDepth(tab, depth);
         const prevTab = tab.previousElementSibling;
         if (prevTab && getDepth(prevTab) < depth) makeTabFoldable(prevTab);
     }
 
-    function makeTabFoldable(tab) {
+    function makeTabFoldable(t) {
+        const tab = t.closest("tab-group") ?? t;
         if (isFoldable(tab)) return;
         tab.classList.add("foldable");
         const btn = document.createElement("div");
@@ -117,10 +120,17 @@ export function setupTree() {
     }
 
     function onNewTabOpen(e) {
-        const parent = e.target.openerTab;
+        const newTab = e.target;
+        const parent = newTab.openerTab;
         if (!parent || parent.pinned) return;
-        const parentLevel = parseInt(parent.dataset.depthLevel) || 0;
-        setDepth(e.target, parentLevel + 1);
+        const tabs = gBrowser.tabs.filter((t) => t !== newTab);
+        let parentIdx = tabs.indexOf(parent);
+        while (parentIdx < tabs.length && tabs[parentIdx].closest("tab-group")) {
+            parentIdx += 1;
+        }
+        gBrowser.moveTabTo(newTab, { tabIndex: parentIdx + 1 });
+        const parentLevel = getDepth(parent);
+        setDepth(newTab, parentLevel + 1);
         makeTabFoldable(parent);
         e.target.addEventListener("dragstart", onDragStart);
     }
@@ -155,7 +165,7 @@ export function setupTree() {
     }
 
     async function onTabClose(e) {
-        const tab = e.target;
+        const tab = e.target.closest("tab-group") ?? e.target;
         const depthLevel = getDepth(tab);
 
         const prevTab = tab.previousElementSibling;
@@ -245,4 +255,35 @@ export function setupTree() {
     gBrowser.tabContainer.addEventListener("TabMove", onTabMove);
     window.addEventListener("TabClose", onTabClose, true);
     gBrowser.tabContainer.addEventListener("SSTabRestoring", onTabRestored);
+
+    // Split handlers
+    const origSplitTabs = gZenViewSplitter.splitTabs;
+    const origRemoveGroup = gZenViewSplitter.removeGroup;
+    gZenViewSplitter.splitTabs = function (...args) {
+        const depth = getDepth(gBrowser.selectedTab);
+        const wasFoldable = isFoldable(gBrowser.selectedTab);
+        const result = origSplitTabs.apply(this, args);
+        for (const tab of result.tabs) {
+            setDepth(tab, 0);
+            makeTabNotFoldable(tab);
+        }
+        const group = document.getElementById(result.groupId);
+        setDepth(group, depth);
+        const nextTab = group.nextElementSibling;
+        if (wasFoldable && nextTab && getDepth(nextTab) > depth) makeTabFoldable(group);
+        // Since splitting moves tabs, the previous tab may lose the "foldable"
+        // status because the group didn't have the depth set yet.
+        const prevTab = group.previousElementSibling;
+        if (prevTab && getDepth(prevTab) < depth) makeTabFoldable(prevTab);
+        return result;
+    }
+    gZenViewSplitter.removeGroup = function (...args) {
+        const group = this._data[args[0]];
+        const groupDepth = getDepth(document.getElementById(group.groupId));
+        for (const tab of group.tabs) {
+            setDepth(tab, groupDepth);
+            makeTabNotFoldable(tab);
+        }
+        return origRemoveGroup.apply(this, args);
+    }
 }

@@ -1,8 +1,10 @@
 import {
+    getDepth,
     getVisibleTabs,
     isCompactMode,
     isSidebarHidden,
     isSidebarOnTheLeft,
+    setDepth,
     state,
     toggleFold,
 } from "./helpers.mjs";
@@ -132,10 +134,7 @@ export function setupSidebar() {
         exit();
     });
 
-    addKeyListener("sidebar", "z", () => {
-        if (!state.currentTab.classList.contains("foldable")) return;
-        toggleFold(state.currentTab);
-    });
+    addKeyListener("sidebar", "z", () => toggleFold(state.currentTab));
 
     addKeyListener("sidebar", "escape", exit);
     addKeyListener("sidebar", "j", (step = 1) => goWithStep(step));
