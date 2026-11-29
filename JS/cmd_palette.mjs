@@ -332,6 +332,7 @@ const commandsList = {
     debugging: page("Debugging: extensions & workers", "about:debugging"),
     memory: page("Memory: report", "about:memory"),
     policies: page("Policies: view", "about:policies"),
+    help: page("Help: check docs", "https://syozik.github.io/zen-vim/#modes"),
     compact_mode: {
         string: "Sidebar: toggle (show/hide)",
         fn: () => gZenCompactModeManager.toggle(),
