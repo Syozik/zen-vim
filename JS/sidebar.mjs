@@ -1,10 +1,8 @@
 import {
-    getDepth,
     getVisibleTabs,
     isCompactMode,
     isSidebarHidden,
     isSidebarOnTheLeft,
-    setDepth,
     state,
     toggleFold,
 } from "./helpers.mjs";

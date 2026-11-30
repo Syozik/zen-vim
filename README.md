@@ -21,6 +21,8 @@ the browser UI with it, that's why I needed this project to close that gap.
 
 https://github.com/user-attachments/assets/5b780c4b-b60b-4100-a27a-3cfde0032074
 
+# _All instructions are available here: https://syozik.github.io/zen-vim_
+
 ## Install
 
 ### Sine
@@ -51,8 +53,6 @@ https://github.com/user-attachments/assets/5b780c4b-b60b-4100-a27a-3cfde0032074
 3. Restart Zen. If scripts don't load, clear the startup cache from `about:support` ("Clear startup cache...").
 
 _Note_: most likely (happened on my 2 machines) zen won't apply styles from userChrome.css if your `toolkit.legacyUserProfileCustomizations.stylesheets` is false. You may set it to true in about:config.
-
-All instructions are available here: https://syozik.github.io/zen-vim
 
 ### Keys
 
