@@ -125,8 +125,9 @@ export function setupTree() {
         if (!parent || parent.pinned) return;
         const tabs = gBrowser.tabs.filter((t) => t !== newTab);
         let parentIdx = tabs.indexOf(parent);
-        while (parentIdx < tabs.length && tabs[parentIdx].closest("tab-group")) {
-            parentIdx += 1;
+        if (parent.closest("tab-group")) {
+            const lastTab = parent.closest("tab-group").querySelector("tab:last-of-type");
+            parentIdx = tabs.indexOf(lastTab);
         }
         gBrowser.moveTabTo(newTab, { tabIndex: parentIdx + 1 });
         const parentLevel = getDepth(parent);
