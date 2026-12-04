@@ -1,3 +1,7 @@
+.d-none {
+    display: none !important;
+}
+
 .tabbrowser-tab.zen-vim-active-tab .tab-background {
   outline: 2px solid #7aa2f7 !important;
   outline-offset: -2px;
@@ -171,6 +175,31 @@
     }
 }
 
-.d-none {
-    display: none !important;
+.zv-hint {
+    position: fixed;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: linear-gradient(to bottom, #fff785, #ffc542);
+    color: #302505;
+    border: 1px solid #c38a22;
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    padding: 1px 4px;
+    font: bold 13px/1.2 monospace;
+    letter-spacing: 0.5px;
+
+    .highlighted {
+        opacity: 0.2;
+    }
+}
+
+.hint-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    outline: none;
 }

@@ -2,7 +2,6 @@ import {
     getTranslationActor,
     getUrl,
     state,
-    triggeringPrincipal,
     doAction,
 } from "./helpers.mjs";
 import { addKeyListener } from "./keyboard.mjs";
@@ -194,13 +193,6 @@ function markFocusedCommand() {
     }
 }
 
-async function glance(query) {
-    let url = getUrl(query);
-    const tab = await gZenGlanceManager.openGlance({ url, triggeringPrincipal });
-    tab.setAttribute("zv-should-remove-glance", true);
-    state.focus = "glance";
-}
-
 async function split(query) {
     const url = getUrl(query);
     const tab = await gBrowser.addTrustedTab(url);
@@ -274,12 +266,6 @@ async function takeScreenshot(region = "Visible") {
 }
 
 const commandsList = {
-    glance: {
-        string: "Glance: preview a page",
-        fn: glance,
-        takesArgs: true,
-        shortcut: "ctrl-w g",
-    },
     split: {
         string: "Split: open a new page in the split view",
         fn: split,

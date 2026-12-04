@@ -1,4 +1,6 @@
-import { state } from "./helpers.mjs";
+import { addCommand } from "./cmd_palette.mjs";
+import { getUrl, state, triggeringPrincipal } from "./helpers.mjs";
+import { displayHints } from "./hints.mjs";
 import { addKeyListener } from "./keyboard.mjs";
 import { exit } from "./sidebar.mjs";
 
@@ -8,6 +10,13 @@ function getActiveGlance() {
     return gBrowser.selectedTab.hasAttribute("zen-glance-tab")
         ? gBrowser.selectedTab
         : null;
+}
+
+async function glance(query) {
+    let url = getUrl(query);
+    const tab = await gZenGlanceManager.openGlance({ url, triggeringPrincipal });
+    tab.setAttribute("zv-should-remove-glance", true);
+    state.focus = "glance";
 }
 
 async function dismissGlance() {
@@ -71,4 +80,11 @@ export function setupGlance() {
     };
 
     addKeyListener("sidebar", "space", preview);
+    addKeyListener("tab", "ctrl-w g", () => displayHints(glance));
+    addCommand("glance", {
+        string: "Glance: preview a page",
+        fn: glance,
+        takesArgs: true,
+        shortcut: "ctrl-w p",
+    });
 }

@@ -22,6 +22,7 @@ export const listenerHandlers = {
     sidebar: {},
     glance: {},
     cmd_palette: {},
+    hints: {},
 };
 
 /**
