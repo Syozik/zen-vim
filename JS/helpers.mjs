@@ -106,3 +106,4 @@ export function doAction(id) {
     const action = document.getElementById(id);
     return action?.doCommand();
 }
+

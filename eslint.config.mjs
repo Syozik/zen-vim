@@ -20,6 +20,8 @@ export default [
                 gZenPinnedTabManager: "readonly",
                 gZenUIManager: "readonly",
                 gZenGlanceManager: "readonly",
+                JSWindowActorParent: "readonly",
+                JSWindowActorChild: "readonly",
                 TranslationsParent: "readonly",
                 SessionWindowUI: "readonly",
                 ScreenshotsUtils: "readonly",

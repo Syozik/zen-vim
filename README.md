@@ -14,14 +14,14 @@ This mod features:
 
 It's packaged for [Sine](https://github.com/CosmoCreeper/Sine) with a manual [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) option.
 
-This works best when combined with vim motions extension for pages: https://github.com/philc/vimium
+This works best when combined with vim motions extension for pages: <https://github.com/philc/vimium>
 
 Unfortunately, vimium extension is great, but it works only with pages, so you can't really interact with
 the browser UI with it, that's why I needed this project to close that gap.
 
-https://github.com/user-attachments/assets/5b780c4b-b60b-4100-a27a-3cfde0032074
+<https://github.com/user-attachments/assets/5b780c4b-b60b-4100-a27a-3cfde0032074>
 
-# _All instructions are available here: https://syozik.github.io/zen-vim_
+# _All instructions are available here: <https://syozik.github.io/zen-vim>_
 
 ## Install
 
@@ -95,7 +95,7 @@ Available commands in the palette:
 
 | Command                | Description                               | Shortcut   |
 | ---------------------- | ----------------------------------------- | ---------- |
-| Glance                 | Open a new glance                         | ctrl-w g   |
+| Glance                 | Open a new glance                         | ctrl-w p   |
 | Split view             | Open a new split view                     | ctrl-w v   |
 | Preferences            | Go to the settings                        |            |
 | Translation            | Toggle the page translation               | ctrl-w t   |
