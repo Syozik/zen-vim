@@ -177,6 +177,7 @@ function displayCommands(commandIds) {
 
 function markFocusedCommand() {
     const commands = [...commandsBlock.querySelectorAll(":scope > *")];
+    if (!commands.length) return;
     commandsBlock.querySelector(".selected")?.classList.remove("selected");
     selectedIdx = Math.max(0, Math.min(selectedIdx, commands.length - 1));
     const focusedCommand = commands[selectedIdx];
