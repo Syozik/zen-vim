@@ -217,9 +217,9 @@ export function setupTree() {
         });
     }
 
-    addKeyListener("sidebar", "p", () => oneLevelHigher(state.currentTab));
-    addKeyListener("sidebar", "t", () => promoteTab(state.currentTab, 0));
-    addKeyListener("sidebar", "c", () => promoteChildren(state.currentTab));
+    addKeyListener("sidebar", "p", () => oneLevelHigher(state.currentTab), "Promote current tab one level higher");
+    addKeyListener("sidebar", "t", () => promoteTab(state.currentTab, 0), "Promote current tab to the top");
+    addKeyListener("sidebar", "c", () => promoteChildren(state.currentTab), "Promote tab's children");
 
     addCommand("promoteTab", {
         string: "Tree: promote tab one level higher",

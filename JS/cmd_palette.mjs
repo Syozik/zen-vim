@@ -1,19 +1,16 @@
-import {
-    getTranslationActor,
-    getUrl,
-    state,
-    doAction,
-} from "./helpers.mjs";
+import { createDialog } from "./dialog.mjs";
+import { getTranslationActor, getUrl, state, doAction } from "./helpers.mjs";
 import { addKeyListener } from "./keyboard.mjs";
 
-let palette, input, commandsBlock, selectedIdx, activeCommand;
+let palette, input, commandsBlock, selectedIdx, activeCommand, exitDialog;
+
+const commandCleanups = {};
 
 const inputPlaceholder = "Execute a command";
 
 function createCmdPalette() {
-    palette = document.createElement("div");
+    ({ dialog: palette, exitDialog } = createDialog("cmd_palette"));
     palette.id = "zv-command-palette";
-    palette.className = "d-none";
     activeCommand = document.createElement("p");
     activeCommand.classList.add("selected-command", "d-none");
     palette.append(activeCommand);
@@ -28,15 +25,6 @@ function createCmdPalette() {
     noMatches.classList.add("info", "d-none");
     noMatches.textContent = "No matches";
     palette.append(noMatches);
-    document.body.append(palette);
-    document.addEventListener("click", (ev) => {
-        if (ev.target === input) return;
-        if (ev.target.matches(".commands > *")) {
-            executeCommand(ev.target.dataset.cmdId);
-        } else {
-            hideCommandPalette();
-        }
-    });
     return palette;
 }
 
@@ -61,23 +49,12 @@ function getSortedCommands() {
 }
 
 function showCommandPalette() {
-    if (!palette.classList.contains("d-none")) return;
-    palette.classList.remove("d-none");
+    if (document.querySelector("#zv-command-palette")) return;
+    createCmdPalette();
     selectedIdx = 0;
     displayCommands(getSortedCommands());
     input.focus();
     state.focus = "cmd_palette";
-}
-
-function hideCommandPalette() {
-    if (palette.classList.contains("d-none")) return;
-    palette.classList.add("d-none");
-    activeCommand.classList.add("d-none");
-    commandsBlock.classList.remove("d-none");
-    commandsBlock.scroll(0, 0);
-    input.value = "";
-    input.placeholder = inputPlaceholder;
-    state.focus = "tab";
 }
 
 function onCmdInput() {
@@ -97,14 +74,29 @@ function onCmdInput() {
     displayCommands(displayedCommands);
 }
 
-export function setupCommandPalette() {
-    createCmdPalette();
-    addKeyListener("tab", "ctrl-shift-:", () => {
+export const COMMANDS_OVERRIDE_KEY = "COMMANDS_OVERRIDES";
+
+export async function getOverrides() {
+    await SessionStore.promiseInitialized;
+    return JSON.parse(SessionStore.getCustomGlobalValue(COMMANDS_OVERRIDE_KEY) || "{}");
+}
+
+async function setOverrides() {
+    const overrides = await getOverrides();
+    Object.entries(overrides).forEach(([id, newArgs]) => overrideCommand(id, newArgs));
+}
+
+function overrideCommand(id, newArgs) {
+    if (id in commandsList) {
+        Object.assign(commandsList[id], newArgs);
+    }
+}
+
+export async function setupCommandPalette() {
+    addKeyListener("tab", ["ctrl-shift-:", "ctrl-shift-p"], () => {
         showCommandPalette();
         return true;
-    });
-
-    addKeyListener("cmd_palette", "escape", hideCommandPalette);
+    }, "Show command palette");
 
     const moveWithStep = (step) => {
         const length = commandsBlock.querySelectorAll(":scope > *").length;
@@ -124,10 +116,9 @@ export function setupCommandPalette() {
         executeCommand(cmdId);
     });
 
+    await setOverrides();
     for (const [id, cmd] of Object.entries(commandsList)) {
-        if (cmd.shortcut) {
-            addKeyListener("tab", cmd.shortcut, () => executeCommand(id));
-        }
+        registerCommandShortcut(id, cmd);
     }
 }
 
@@ -135,14 +126,17 @@ function executeCommand(id) {
     let history = getHistory();
     history = history.filter((cmdId) => cmdId !== id);
     history.push(id);
-    SessionStore.setCustomGlobalValue(COMMANDS_HISTORY_KEY, history.join("---"));
+    SessionStore.setCustomGlobalValue(
+        COMMANDS_HISTORY_KEY,
+        history.join("---"),
+    );
     const command = commandsList[id];
     if (!command.takesArgs) {
         command.fn();
-        hideCommandPalette();
+        exitDialog();
         return;
     }
-    if (activeCommand.classList.contains("d-none")) {
+    if (!palette?.isConnected) {
         showCommandPalette();
         input.focus();
         input.value = "";
@@ -152,7 +146,7 @@ function executeCommand(id) {
         activeCommand.textContent = id;
     } else {
         command.fn(input.value);
-        hideCommandPalette();
+        exitDialog();
     }
 }
 
@@ -172,6 +166,7 @@ function displayCommands(commandIds) {
             shortcut.textContent = commandsList[id].shortcut;
             command.append(shortcut);
         }
+        command.addEventListener("click", () => executeCommand(id));
         commandsBlock.append(command);
     }
     markFocusedCommand();
@@ -190,7 +185,9 @@ function markFocusedCommand() {
     const bottomDiff = cmdRect.bottom - cmdBlockRect.bottom;
     const topDiff = cmdRect.top - cmdBlockRect.top;
     if (bottomDiff >= 0) {
-        commandsBlock.scroll({ top: commandsBlock.scrollTop + bottomDiff + 15 });
+        commandsBlock.scroll({
+            top: commandsBlock.scrollTop + bottomDiff + 15,
+        });
     } else if (topDiff <= 0) {
         commandsBlock.scroll({ top: commandsBlock.scrollTop + topDiff - 15 });
     }
@@ -263,12 +260,16 @@ async function takeScreenshot(region = "Visible") {
     }
     const blobURL = SSUtils.browserToScreenshotsState.get(browser)?.blobURL;
     if (blobURL) {
-        await SSUtils.copyScreenshotFromBlobURL(blobURL, browser, "PreviewCopy");
+        await SSUtils.copyScreenshotFromBlobURL(
+            blobURL,
+            browser,
+            "PreviewCopy",
+        );
     }
     SSUtils.exit(browser);
 }
 
-const commandsList = {
+export const commandsList = {
     split: {
         string: "Split: open a new page in the split view",
         fn: split,
@@ -340,9 +341,23 @@ const commandsList = {
     },
 };
 
+export function registerCommandShortcut(id, cmd) {
+    if (!cmd.shortcut) return;
+    if (!(id in commandCleanups)) {
+        commandCleanups[id] = [];
+    }
+    commandCleanups[id].push(addKeyListener("tab", cmd.shortcut, () => executeCommand(id)));
+    commandCleanups[id].push(addKeyListener("cmd_pallete", cmd.shortcut, () => executeCommand(id)));
+}
+
 export function addCommand(id, command) {
     commandsList[id] = command;
-    if (command.shortcut) {
-        addKeyListener("tab", command.shortcut, () => executeCommand(id));
+    registerCommandShortcut(id, command);
+}
+
+export function cleanupCommand(id) {
+    if (!(id in commandCleanups)) return;
+    for (const fn of commandCleanups[id]) {
+        fn();
     }
 }

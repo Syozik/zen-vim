@@ -21,7 +21,7 @@ the browser UI with it, that's why I needed this project to close that gap.
 
 <https://github.com/user-attachments/assets/5b780c4b-b60b-4100-a27a-3cfde0032074>
 
-# _All instructions are available here: <https://syozik.github.io/zen-vim>_
+## All instructions are available here: <https://syozik.github.io/zen-vim>
 
 ## Install
 
@@ -109,6 +109,8 @@ Available commands in the palette:
 
 To move between commands in the palette use arrows or ctrl-n/ctrl-p.
 Commands in the palette are ordered: you last used command is at the top.
+
+To change a command's shortcut, run `Zen-Vim shortcuts: edit` from the palette, click the shortcut, type a new one and press Save.
 
 Shortcuts when glance is open:
 

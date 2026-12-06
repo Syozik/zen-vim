@@ -1,3 +1,10 @@
+export function h(tag, props = {}, ...children) {
+    const el = document.createElement(tag);
+    Object.assign(el, props);
+    el.append(...children);
+    return el;
+}
+
 export function getVisibleTabs() {
     return gBrowser.visibleTabs.filter(
         (tab) => !tab.classList.contains("folded-hidden"),
@@ -106,4 +113,3 @@ export function doAction(id) {
     const action = document.getElementById(id);
     return action?.doCommand();
 }
-

@@ -56,13 +56,13 @@ export function setupGlance() {
     addKeyListener("glance", "ctrl-w escape", async () => {
         await dismissGlance();
         exit();
-    });
+    }, "Dismiss glance");
 
     addKeyListener("glance", "ctrl-w enter", async () => {
         state.glanceOwner = null;
         await gZenGlanceManager.fullyOpenGlance();
         exit();
-    });
+    }, "Fully open glance");
 
     const preview = async () => {
         if (getActiveGlance()) {
@@ -79,8 +79,8 @@ export function setupGlance() {
         exit("glance");
     };
 
-    addKeyListener("sidebar", "space", preview);
-    addKeyListener("tab", "ctrl-w g", () => displayHints(glance));
+    addKeyListener("sidebar", "space", preview, "Glance selected tab in the sidebar");
+    addKeyListener("tab", "ctrl-w g", () => displayHints(glance), "Display hints to glance a link");
     addCommand("glance", {
         string: "Glance: preview a page",
         fn: glance,
