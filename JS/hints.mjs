@@ -84,4 +84,3 @@ function hideHints() {
     gBrowser.selectedBrowser.focus();
     document.querySelector(".hint-input")?.remove();
 }
-

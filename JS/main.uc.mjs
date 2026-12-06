@@ -3,6 +3,7 @@ import { setupGlance } from "./glance.mjs";
 import { isSidebarOnTheLeft, state } from "./helpers.mjs";
 import { setupHints } from "./hints.mjs";
 import { addKeyListener, setupKeyboard } from "./keyboard.mjs";
+import { setupSettings } from "./edit_shortcuts.mjs";
 import { closeTab, focusSidebar, setupSidebar } from "./sidebar.mjs";
 import { setupTree } from "./tree.mjs";
 
@@ -14,6 +15,7 @@ function setup() {
     setupSidebar();
     setupTree();
     setupHints();
+    setupSettings();
 
     function focusPane(dx, dy) {
         const split = gZenViewSplitter._data[gZenViewSplitter.currentView];
@@ -59,14 +61,14 @@ function setup() {
     addKeyListener("tab", "ctrl-w h", () => {
         if (focusPane(-1, 0) || !isSidebarOnTheLeft()) return;
         focusSidebar();
-    });
+    }, "Move focus to the left split/sidebar");
     addKeyListener("tab", "ctrl-w l", () => {
         if (focusPane(1, 0) || isSidebarOnTheLeft()) return;
         focusSidebar();
-    });
-    addKeyListener("tab", "ctrl-w j", () => focusPane(0, 1));
-    addKeyListener("tab", "ctrl-w k", () => focusPane(0, -1));
-    addKeyListener("tab", "ctrl-w c", closeTab);
+    }, "Move focus to the right split/sidebar");
+    addKeyListener("tab", "ctrl-w j", () => focusPane(0, 1), "Move focus to the top split");
+    addKeyListener("tab", "ctrl-w k", () => focusPane(0, -1), "Move focus to the bottom split");
+    addKeyListener("tab", "ctrl-w c", closeTab, "Close tab");
     // addKeyListener("tab", "ctrl-shift-w v", () => {
     //     const copy = gBrowser.duplicateTab(gBrowser.selectedTab);
     //     gZenViewSplitter.splitTabs([gBrowser.selectedTab, copy], undefined, 1);
@@ -79,7 +81,7 @@ function setup() {
             });
             gBrowser.selectedTab = tab;
         }
-    });
+    }, "Maximize split tab");
 }
 
 if (!window.zenVimLoaded) {

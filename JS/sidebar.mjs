@@ -79,7 +79,7 @@ export function setupSidebar() {
 
     addKeyListener("sidebar", "*", stop);
 
-    addKeyListener("sidebar", ["d", "shift-d"], deleteSelectedTab);
+    addKeyListener("sidebar", ["d", "shift-d"], deleteSelectedTab, "Delete tab");
 
     addKeyListener("sidebar", "v", () => {
         const tab = state.currentTab;
@@ -95,19 +95,19 @@ export function setupSidebar() {
             gZenViewSplitter.splitTabs([tab, other], undefined, 1);
         }
         exit();
-    });
+    }, "Split selected tab in the sidebar");
 
-    addKeyListener("sidebar", "g g", () => goTo(0));
+    addKeyListener("sidebar", "g g", () => goTo(0), "Go to the first tab");
     addKeyListener("sidebar", "shift-g", () => {
         const tabs = getVisibleTabs();
         goTo(tabs.length - 1);
-    });
+    }, "Go to the last tab");
 
     addKeyListener("sidebar", "r", () => {
         state.currentTab
             .querySelector(".tab-label-container")
             .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-    });
+    }, "Rename selected tab");
 
     addKeyListener("sidebar", "y", async () => {
         const url = state.currentTab.linkedBrowser.currentURI.spec;
@@ -118,21 +118,21 @@ export function setupSidebar() {
             gZenUIManager.shakeElement(state.currentTab);
             console.error(error.message);
         }
-    });
+    }, "Copy selected tab's url");
 
     addKeyListener("sidebar", "u", () => {
         const currentTab = gBrowser.selectedTab;
         const tab = SessionWindowUI.undoCloseTab(window);
         gBrowser.selectedTab = currentTab;
         gZenUIManager.shakeElement(tab);
-    });
+    }, "Restore closed tab (in the sidebar)");
 
     addKeyListener("sidebar", "enter", async () => {
         gBrowser.selectedTab = state.currentTab;
         exit();
-    });
+    }, "Move to the selected tab");
 
-    addKeyListener("sidebar", "z", () => toggleFold(state.currentTab));
+    addKeyListener("sidebar", "z", () => toggleFold(state.currentTab), "Fold nested tab");
 
     addKeyListener("sidebar", "escape", exit);
     addKeyListener("sidebar", "j", (step = 1) => goWithStep(step));
@@ -143,6 +143,6 @@ export function setupSidebar() {
         if (!isCompactMode()) {
             gZenCompactModeManager.toggle();
         }
-    });
+    }, "Hide sidebar");
     // addKeyListener("sidebar", "!", exit);
 }
