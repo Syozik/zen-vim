@@ -23,6 +23,7 @@ export const listenerHandlers = {
     glance: {},
     cmd_palette: {},
     hints: {},
+    dialog: {},
 };
 
 /**
@@ -33,7 +34,7 @@ export const listenerHandlers = {
  * @param {string} keys - keys[] or a single key.
  * @param {Function} fn - callback .
  */
-export function addKeyListener(focus, keys, fn) {
+export function addKeyListener(focus, keys, fn, string = "") {
     if (!Array.isArray(keys)) keys = [keys];
 
     for (const key of [...keys]) {
@@ -45,7 +46,7 @@ export function addKeyListener(focus, keys, fn) {
         if (!(key in listenerHandlers[focus])) {
             listenerHandlers[focus][key] = [];
         }
-        listenerHandlers[focus][key].push(fn);
+        listenerHandlers[focus][key].push({ string, fn });
     }
 }
 
@@ -65,15 +66,14 @@ export function isHolding(key) {
 function onKeyDown(ev) {
     if (fnKeys.has(ev.key)) return;
     state.pressedHistory.push(getKey(ev));
-    if (state.pressedHistory.length >= 100)
-        state.pressedHistory.splice(0, 100);
+    if (state.pressedHistory.length >= 100) state.pressedHistory.splice(0, 100);
     const stop = () => {
         ev.preventDefault();
         ev.stopPropagation();
     };
 
     const globalHandlers = listenerHandlers["*"];
-    if (globalHandlers["*"]?.some((fn) => fn())) {
+    if (globalHandlers["*"]?.some(({ fn }) => fn())) {
         return;
     }
 
@@ -95,22 +95,22 @@ function onKeyDown(ev) {
 
         if (key in globalHandlers) {
             stop();
-            if (globalHandlers[key].some((fn) => fn(multiplier))) {
+            if (globalHandlers[key].some(({ fn }) => fn(multiplier))) {
                 return;
             }
         }
 
-        if (handlers && !handlers["*"]?.some((fn) => fn(multiplier))) {
+        if (handlers && !handlers["*"]?.some(({ fn }) => fn(multiplier))) {
             if (key in handlers) {
                 stop();
-                handlers[key].some((fn) => fn(multiplier));
+                handlers[key].some(({ fn }) => fn(multiplier));
                 foundKey = true;
                 break;
             }
         }
     }
     if (handlers && !foundKey) {
-        handlers["!"]?.some((fn) => fn());
+        handlers["!"]?.some(({ fn }) => fn());
     }
 }
 

@@ -30,6 +30,7 @@ function createCmdPalette() {
     palette.append(noMatches);
     document.body.append(palette);
     document.addEventListener("click", (ev) => {
+        if (state.focus !== "cmd_palette") return;
         if (ev.target === input) return;
         if (ev.target.matches(".commands > *")) {
             executeCommand(ev.target.dataset.cmdId);
@@ -75,7 +76,9 @@ function hideCommandPalette() {
     commandsBlock.scroll(0, 0);
     input.value = "";
     input.placeholder = inputPlaceholder;
-    state.focus = "tab";
+    if (state.focus === "cmd_palette") {
+        state.focus = "tab";
+    }
 }
 
 function onCmdInput() {
@@ -266,7 +269,7 @@ async function takeScreenshot(region = "Visible") {
     SSUtils.exit(browser);
 }
 
-const commandsList = {
+export const commandsList = {
     split: {
         string: "Split: open a new page in the split view",
         fn: split,

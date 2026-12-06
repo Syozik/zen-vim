@@ -3,6 +3,7 @@ import { setupGlance } from "./glance.mjs";
 import { isSidebarOnTheLeft, state } from "./helpers.mjs";
 import { setupHints } from "./hints.mjs";
 import { addKeyListener, setupKeyboard } from "./keyboard.mjs";
+import { setupSettings } from "./settings.mjs";
 import { closeTab, focusSidebar, setupSidebar } from "./sidebar.mjs";
 import { setupTree } from "./tree.mjs";
 
@@ -14,6 +15,7 @@ function setup() {
     setupSidebar();
     setupTree();
     setupHints();
+    setupSettings();
 
     function focusPane(dx, dy) {
         const split = gZenViewSplitter._data[gZenViewSplitter.currentView];
