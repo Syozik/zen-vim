@@ -203,3 +203,69 @@
     border: 0;
     outline: none;
 }
+
+#zv-dialog {
+    z-index: 100;
+    position: fixed;
+    top: 15vh;
+    left: 50%;
+    translate: -50% 0;
+    width: min(80%, 50rem);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--zen-urlbar-background, var(--zen-dialog-background, Field));
+    color: var(--toolbar-color, FieldText);
+    outline: 1px solid light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.15));
+    box-shadow: 0 0 9px 3px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4));
+
+    & > table {
+        width: 100%;
+        border-collapse: collapse;
+        font-weight: 600;
+    }
+
+    & th,
+    & td {
+        padding: 8px;
+        text-align: start;
+        font-weight: normal;
+    }
+
+    & th {
+        position: sticky;
+        top: -12px;
+        background: var(--zen-urlbar-background, var(--zen-dialog-background, Field));
+        font-size: 0.85em;
+        color: color-mix(in srgb, currentColor 60%, transparent);
+        border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+    }
+
+    & tbody > tr {
+        border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
+
+        &:nth-child(even) {
+            background: color-mix(in srgb, currentColor 3%, transparent);
+        }
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:hover {
+            background: color-mix(in srgb, currentColor 8%, transparent);
+        }
+    }
+
+    & :is(th, td):last-child {
+        text-align: center;
+    }
+
+    & .command-shortcut {
+        white-space: nowrap;
+        font-size: 0.85em;
+        font-family: monospace;
+        color: color-mix(in srgb, currentColor 70%, transparent);
+    }
+}
