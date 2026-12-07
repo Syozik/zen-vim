@@ -82,4 +82,7 @@ function setup() {
     });
 }
 
-setup();
+if (!window.zenVimLoaded) {
+    window.zenVimLoaded = true;
+    setup();
+}
