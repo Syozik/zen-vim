@@ -4,8 +4,8 @@ import { addKeyListener, listenerHandlers } from "./keyboard.mjs";
 export function setupHints() {
     try {
         ChromeUtils.registerWindowActor("ZenVimHints", {
-            parent: { esModuleURI: "chrome://userscripts/content/hintsParent.sys.mjs" },
-            child: { esModuleURI: "chrome://userscripts/content/hintsChild.sys.mjs" },
+            parent: { esModuleURI: new URL("hintsParent.sys.mjs", import.meta.url).href },
+            child: { esModuleURI: new URL("hintsChild.sys.mjs", import.meta.url).href },
             messageManagerGroups: ["browsers"],
             safeForUntrustedWebProcess: true,
         });
