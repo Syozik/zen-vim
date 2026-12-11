@@ -3,21 +3,14 @@
     "name": "Zen Vim",
     "description": "Vim motions for Zen Browser tabs and splits + tree view for the tabs.",
     "author": "Serhii Rubanskyi",
-    "version": "1.1.2",
+    "version": "1.2.1",
     "homepage": "https://github.com/syozik/zen-vim/tree/master",
     "readme": "https://raw.githubusercontent.com/syozik/zen-vim/master/README.md",
     "image": "https://raw.githubusercontent.com/syozik/zen-vim/master/preview.png",
     "createdAt": "2026-10-08",
-    "updatedAt": "2026-12-08",
-    "tags": [
-        "keyboard",
-        "productivity",
-        "tabs",
-        "vim"
-    ],
-    "fork": [
-        "zen"
-    ],
+    "updatedAt": "2026-12-11",
+    "tags": ["keyboard", "productivity", "tabs", "vim"],
+    "fork": ["zen"],
     "style": {
         "chrome": "userChrome.css"
     },

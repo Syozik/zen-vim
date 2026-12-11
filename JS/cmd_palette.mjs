@@ -45,7 +45,9 @@ const COMMANDS_HISTORY_KEY = "zv-commands-history";
 function getHistory() {
     const historyStr = SessionStore.getCustomGlobalValue(COMMANDS_HISTORY_KEY);
     if (!historyStr) return [];
-    return historyStr.split("---");
+    return historyStr
+        .split("---")
+        .filter((id) => Object.hasOwn(commandsList, id));
 }
 
 function getSortedCommands() {
