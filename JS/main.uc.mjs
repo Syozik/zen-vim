@@ -58,14 +58,24 @@ function setup() {
         return true;
     });
 
-    addKeyListener("tab", "ctrl-w h", () => {
-        if (focusPane(-1, 0) || !isSidebarOnTheLeft()) return;
-        focusSidebar();
-    }, "Move focus to the left split/sidebar");
-    addKeyListener("tab", "ctrl-w l", () => {
-        if (focusPane(1, 0) || isSidebarOnTheLeft()) return;
-        focusSidebar();
-    }, "Move focus to the right split/sidebar");
+    addKeyListener(
+        "tab",
+        "ctrl-w h",
+        () => {
+            if (focusPane(-1, 0) || !isSidebarOnTheLeft()) return;
+            focusSidebar();
+        },
+        "Move focus to the left split/sidebar",
+    );
+    addKeyListener(
+        "tab",
+        "ctrl-w l",
+        () => {
+            if (focusPane(1, 0) || isSidebarOnTheLeft()) return;
+            focusSidebar();
+        },
+        "Move focus to the right split/sidebar",
+    );
     addKeyListener("tab", "ctrl-w j", () => focusPane(0, 1), "Move focus to the top split");
     addKeyListener("tab", "ctrl-w k", () => focusPane(0, -1), "Move focus to the bottom split");
     addKeyListener("tab", "ctrl-w c", closeTab, "Close tab");
@@ -73,15 +83,20 @@ function setup() {
     //     const copy = gBrowser.duplicateTab(gBrowser.selectedTab);
     //     gZenViewSplitter.splitTabs([gBrowser.selectedTab, copy], undefined, 1);
     // });
-    addKeyListener("tab", "ctrl-w m", async () => {
-        if (gBrowser.selectedTab.group.hasAttribute("split-view-group")) {
-            const tab = gBrowser.selectedTab;
-            await gZenViewSplitter.removeTabFromGroup(tab, undefined, {
-                forUnsplit: true,
-            });
-            gBrowser.selectedTab = tab;
-        }
-    }, "Maximize split tab");
+    addKeyListener(
+        "tab",
+        "ctrl-w m",
+        async () => {
+            if (gBrowser.selectedTab.group.hasAttribute("split-view-group")) {
+                const tab = gBrowser.selectedTab;
+                await gZenViewSplitter.removeTabFromGroup(tab, undefined, {
+                    forUnsplit: true,
+                });
+                gBrowser.selectedTab = tab;
+            }
+        },
+        "Maximize split tab",
+    );
 }
 
 if (!window.zenVimLoaded) {

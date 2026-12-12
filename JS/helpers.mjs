@@ -6,9 +6,7 @@ export function h(tag, props = {}, ...children) {
 }
 
 export function getVisibleTabs() {
-    return gBrowser.visibleTabs.filter(
-        (tab) => !tab.classList.contains("folded-hidden"),
-    );
+    return gBrowser.visibleTabs.filter((tab) => !tab.classList.contains("folded-hidden"));
 }
 
 export const state = {
@@ -48,8 +46,7 @@ export function getUrl(string) {
     return url;
 }
 
-export const triggeringPrincipal =
-    Services.scriptSecurityManager.getSystemPrincipal();
+export const triggeringPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
 
 export function toggleFold(t) {
     const tab = t.closest("tab-group") ?? t;
@@ -92,7 +89,8 @@ export function setDepth(tab, depth) {
     if (tab.pinned) return;
     tab.dataset.depthLevel = depth;
     tab.style.setProperty("--depth-level", depth);
-    for (const t of tab.tabs ?? [tab]) { // tab might be a group
+    for (const t of tab.tabs ?? [tab]) {
+        // tab might be a group
         SessionStore.setCustomTabValue(t, DEPTH_KEY, String(depth));
     }
 }

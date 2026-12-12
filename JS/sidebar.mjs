@@ -32,8 +32,7 @@ function mark(tab) {
 export function focusSidebar() {
     state.focus = "sidebar";
     document.addEventListener("click", exitOnClick);
-    if (isCompactMode() && isSidebarHidden())
-        gZenCompactModeManager.toggleSidebar();
+    if (isCompactMode() && isSidebarHidden()) gZenCompactModeManager.toggleSidebar();
     let visibleTab = gBrowser.selectedTab;
     while (visibleTab && visibleTab.classList.contains("folded-hidden")) {
         visibleTab = visibleTab.previousElementSibling;
@@ -81,56 +80,86 @@ export function setupSidebar() {
 
     addKeyListener("sidebar", ["d", "shift-d"], deleteSelectedTab, "Delete tab");
 
-    addKeyListener("sidebar", "v", () => {
-        const tab = state.currentTab;
-        if (tab.group?.hasAttribute("split-view-group")) {
-            gZenViewSplitter.removeTabFromGroup(tab, undefined, {
-                forUnsplit: true,
-            });
-        } else {
-            const other =
-                tab === gBrowser.selectedTab
-                    ? gBrowser.duplicateTab(tab)
-                    : gBrowser.selectedTab;
-            gZenViewSplitter.splitTabs([tab, other], undefined, 1);
-        }
-        exit();
-    }, "Split selected tab in the sidebar");
+    addKeyListener(
+        "sidebar",
+        "v",
+        () => {
+            const tab = state.currentTab;
+            if (tab.group?.hasAttribute("split-view-group")) {
+                gZenViewSplitter.removeTabFromGroup(tab, undefined, {
+                    forUnsplit: true,
+                });
+            } else {
+                const other =
+                    tab === gBrowser.selectedTab
+                        ? gBrowser.duplicateTab(tab)
+                        : gBrowser.selectedTab;
+                gZenViewSplitter.splitTabs([tab, other], undefined, 1);
+            }
+            exit();
+        },
+        "Split selected tab in the sidebar",
+    );
 
     addKeyListener("sidebar", "g g", () => goTo(0), "Go to the first tab");
-    addKeyListener("sidebar", "shift-g", () => {
-        const tabs = getVisibleTabs();
-        goTo(tabs.length - 1);
-    }, "Go to the last tab");
+    addKeyListener(
+        "sidebar",
+        "shift-g",
+        () => {
+            const tabs = getVisibleTabs();
+            goTo(tabs.length - 1);
+        },
+        "Go to the last tab",
+    );
 
-    addKeyListener("sidebar", "r", () => {
-        state.currentTab
-            .querySelector(".tab-label-container")
-            .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-    }, "Rename selected tab");
+    addKeyListener(
+        "sidebar",
+        "r",
+        () => {
+            state.currentTab
+                .querySelector(".tab-label-container")
+                .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        },
+        "Rename selected tab",
+    );
 
-    addKeyListener("sidebar", "y", async () => {
-        const url = state.currentTab.linkedBrowser.currentURI.spec;
-        try {
-            await navigator.clipboard.writeText(url);
+    addKeyListener(
+        "sidebar",
+        "y",
+        async () => {
+            const url = state.currentTab.linkedBrowser.currentURI.spec;
+            try {
+                await navigator.clipboard.writeText(url);
+                exit();
+            } catch (error) {
+                gZenUIManager.shakeElement(state.currentTab);
+                console.error(error.message);
+            }
+        },
+        "Copy selected tab's url",
+    );
+
+    addKeyListener(
+        "sidebar",
+        "u",
+        () => {
+            const currentTab = gBrowser.selectedTab;
+            const tab = SessionWindowUI.undoCloseTab(window);
+            gBrowser.selectedTab = currentTab;
+            gZenUIManager.shakeElement(tab);
+        },
+        "Restore closed tab (in the sidebar)",
+    );
+
+    addKeyListener(
+        "sidebar",
+        "enter",
+        async () => {
+            gBrowser.selectedTab = state.currentTab;
             exit();
-        } catch (error) {
-            gZenUIManager.shakeElement(state.currentTab);
-            console.error(error.message);
-        }
-    }, "Copy selected tab's url");
-
-    addKeyListener("sidebar", "u", () => {
-        const currentTab = gBrowser.selectedTab;
-        const tab = SessionWindowUI.undoCloseTab(window);
-        gBrowser.selectedTab = currentTab;
-        gZenUIManager.shakeElement(tab);
-    }, "Restore closed tab (in the sidebar)");
-
-    addKeyListener("sidebar", "enter", async () => {
-        gBrowser.selectedTab = state.currentTab;
-        exit();
-    }, "Move to the selected tab");
+        },
+        "Move to the selected tab",
+    );
 
     addKeyListener("sidebar", "z", () => toggleFold(state.currentTab), "Fold nested tab");
 
@@ -138,11 +167,16 @@ export function setupSidebar() {
     addKeyListener("sidebar", "j", (step = 1) => goWithStep(step));
     addKeyListener("sidebar", "k", (step = 1) => goWithStep(-step));
     addKeyListener("sidebar", "h", (step = 1) => goWithStep(-step));
-    addKeyListener("sidebar", "q", () => {
-        exit();
-        if (!isCompactMode()) {
-            gZenCompactModeManager.toggle();
-        }
-    }, "Hide sidebar");
+    addKeyListener(
+        "sidebar",
+        "q",
+        () => {
+            exit();
+            if (!isCompactMode()) {
+                gZenCompactModeManager.toggle();
+            }
+        },
+        "Hide sidebar",
+    );
     // addKeyListener("sidebar", "!", exit);
 }

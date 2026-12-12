@@ -11,7 +11,7 @@ export function setupHints() {
         });
     } catch (err) {
         console.log(err);
-    };
+    }
 }
 
 function getActor() {
@@ -42,7 +42,7 @@ function highlightHint(hint, l) {
     return false;
 }
 
-export async function displayHints(fn = () => { }) {
+export async function displayHints(fn = () => {}) {
     const map = await getActor().sendQuery("getHintableElements");
     for (const [id, value] of Object.entries(map)) {
         renderHint(id, value.rect);
@@ -69,7 +69,7 @@ export async function displayHints(fn = () => { }) {
         }
         highlighted.forEach((hint) => highlightHint(hint, value.length));
         notHighlighted.forEach((hint) => hint.classList.add("d-none"));
-    }
+    };
     input.addEventListener("input", onInput);
     input.addEventListener("blur", hideHints);
     addKeyListener("hints", "escape", hideHints);

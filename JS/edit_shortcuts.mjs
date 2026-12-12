@@ -1,4 +1,11 @@
-import { addCommand, cleanupCommand, COMMANDS_OVERRIDE_KEY, commandsList, getOverrides, registerCommandShortcut } from "./cmd_palette.mjs";
+import {
+    addCommand,
+    cleanupCommand,
+    COMMANDS_OVERRIDE_KEY,
+    commandsList,
+    getOverrides,
+    registerCommandShortcut,
+} from "./cmd_palette.mjs";
 import { createDialog } from "./dialog.mjs";
 import { h, state } from "./helpers.mjs";
 import { addKeyListener, listenerHandlers } from "./keyboard.mjs";

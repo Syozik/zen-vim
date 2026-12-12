@@ -7,9 +7,7 @@ import { exit } from "./sidebar.mjs";
 const glanceState = { owner: null, tabIndex: null };
 
 function getActiveGlance() {
-    return gBrowser.selectedTab.hasAttribute("zen-glance-tab")
-        ? gBrowser.selectedTab
-        : null;
+    return gBrowser.selectedTab.hasAttribute("zen-glance-tab") ? gBrowser.selectedTab : null;
 }
 
 async function glance(query) {
@@ -33,9 +31,7 @@ async function dismissGlance() {
         gReduceMotionOverride = prevMotionOverrideValue;
     }
     if (!glanceState.owner) return;
-    const peekedPanel = glancedTab.linkedBrowser?.closest(
-        ".browserSidebarContainer",
-    );
+    const peekedPanel = glancedTab.linkedBrowser?.closest(".browserSidebarContainer");
     [...document.querySelectorAll("#tabbrowser-tabpanels > .deck-selected")]
         .filter((panel) => panel !== peekedPanel)
         .forEach((panel) => panel.classList.remove("deck-selected"));
@@ -53,16 +49,26 @@ export function setupGlance() {
         }
     });
 
-    addKeyListener("glance", "ctrl-w escape", async () => {
-        await dismissGlance();
-        exit();
-    }, "Dismiss glance");
+    addKeyListener(
+        "glance",
+        "ctrl-w escape",
+        async () => {
+            await dismissGlance();
+            exit();
+        },
+        "Dismiss glance",
+    );
 
-    addKeyListener("glance", "ctrl-w enter", async () => {
-        state.glanceOwner = null;
-        await gZenGlanceManager.fullyOpenGlance();
-        exit();
-    }, "Fully open glance");
+    addKeyListener(
+        "glance",
+        "ctrl-w enter",
+        async () => {
+            state.glanceOwner = null;
+            await gZenGlanceManager.fullyOpenGlance();
+            exit();
+        },
+        "Fully open glance",
+    );
 
     const preview = async () => {
         if (getActiveGlance()) {
@@ -71,11 +77,7 @@ export function setupGlance() {
         if (state.currentTab === gBrowser.selectedTab) return;
         glanceState.owner = gBrowser.selectedTab;
         glanceState.tabIndex = state.currentTab.index;
-        await gZenGlanceManager.openGlance(
-            {},
-            state.currentTab,
-            glanceState.owner,
-        );
+        await gZenGlanceManager.openGlance({}, state.currentTab, glanceState.owner);
         exit("glance");
     };
 

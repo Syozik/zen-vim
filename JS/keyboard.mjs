@@ -87,9 +87,7 @@ function onKeyDown(ev) {
     const handlers = listenerHandlers[state.focus] || {};
     let foundKey = false;
     for (let length = Math.min(3, historyLength); length >= 1; length--) {
-        const key = state.pressedHistory
-            .slice(historyLength - length)
-            .join(" ");
+        const key = state.pressedHistory.slice(historyLength - length).join(" ");
 
         const digits = [];
         let i = historyLength - length - 1;

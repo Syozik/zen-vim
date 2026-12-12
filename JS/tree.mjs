@@ -1,12 +1,5 @@
 import { addCommand } from "./cmd_palette.mjs";
-import {
-    DEPTH_KEY,
-    getDepth,
-    getVisibleTabs,
-    setDepth,
-    state,
-    toggleFold,
-} from "./helpers.mjs";
+import { DEPTH_KEY, getDepth, getVisibleTabs, setDepth, state, toggleFold } from "./helpers.mjs";
 import { addKeyListener, isHolding } from "./keyboard.mjs";
 
 function isFoldable(tab) {
@@ -217,9 +210,24 @@ export function setupTree() {
         });
     }
 
-    addKeyListener("sidebar", "p", () => oneLevelHigher(state.currentTab), "Promote current tab one level higher");
-    addKeyListener("sidebar", "t", () => promoteTab(state.currentTab, 0), "Promote current tab to the top");
-    addKeyListener("sidebar", "c", () => promoteChildren(state.currentTab), "Promote tab's children");
+    addKeyListener(
+        "sidebar",
+        "p",
+        () => oneLevelHigher(state.currentTab),
+        "Promote current tab one level higher",
+    );
+    addKeyListener(
+        "sidebar",
+        "t",
+        () => promoteTab(state.currentTab, 0),
+        "Promote current tab to the top",
+    );
+    addKeyListener(
+        "sidebar",
+        "c",
+        () => promoteChildren(state.currentTab),
+        "Promote tab's children",
+    );
 
     addCommand("promoteTab", {
         string: "Tree: promote tab one level higher",
@@ -277,7 +285,7 @@ export function setupTree() {
         const prevTab = group.previousElementSibling;
         if (prevTab && getDepth(prevTab) < depth) makeTabFoldable(prevTab);
         return result;
-    }
+    };
     gZenViewSplitter.removeGroup = function (...args) {
         const group = this._data[args[0]];
         const groupDepth = getDepth(document.getElementById(group.groupId));
@@ -286,5 +294,5 @@ export function setupTree() {
             makeTabNotFoldable(tab);
         }
         return origRemoveGroup.apply(this, args);
-    }
+    };
 }

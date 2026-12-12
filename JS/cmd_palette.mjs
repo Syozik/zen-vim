@@ -33,9 +33,7 @@ const COMMANDS_HISTORY_KEY = "zv-commands-history";
 function getHistory() {
     const historyStr = SessionStore.getCustomGlobalValue(COMMANDS_HISTORY_KEY);
     if (!historyStr) return [];
-    return historyStr
-        .split("---")
-        .filter((id) => Object.hasOwn(commandsList, id));
+    return historyStr.split("---").filter((id) => Object.hasOwn(commandsList, id));
 }
 
 function getSortedCommands() {
@@ -63,11 +61,7 @@ function onCmdInput() {
     const displayedCommands = [];
     const ids = getSortedCommands();
     for (const id of ids) {
-        if (
-            commandsList[id].string
-                .toLowerCase()
-                .includes(command.toLowerCase())
-        ) {
+        if (commandsList[id].string.toLowerCase().includes(command.toLowerCase())) {
             displayedCommands.push(id);
         }
     }
@@ -93,10 +87,15 @@ function overrideCommand(id, newArgs) {
 }
 
 export async function setupCommandPalette() {
-    addKeyListener("tab", ["ctrl-shift-:", "ctrl-shift-p"], () => {
-        showCommandPalette();
-        return true;
-    }, "Show command palette");
+    addKeyListener(
+        "tab",
+        ["ctrl-shift-:", "ctrl-shift-p"],
+        () => {
+            showCommandPalette();
+            return true;
+        },
+        "Show command palette",
+    );
 
     const moveWithStep = (step) => {
         const length = commandsBlock.querySelectorAll(":scope > *").length;
@@ -126,10 +125,7 @@ function executeCommand(id) {
     let history = getHistory();
     history = history.filter((cmdId) => cmdId !== id);
     history.push(id);
-    SessionStore.setCustomGlobalValue(
-        COMMANDS_HISTORY_KEY,
-        history.join("---"),
-    );
+    SessionStore.setCustomGlobalValue(COMMANDS_HISTORY_KEY, history.join("---"));
     const command = commandsList[id];
     if (!command.takesArgs) {
         command.fn();
@@ -152,9 +148,7 @@ function executeCommand(id) {
 
 function displayCommands(commandIds) {
     palette.querySelectorAll(".commands > *").forEach((el) => el.remove());
-    palette
-        .querySelector(".info")
-        .classList.toggle("d-none", !!commandIds.length);
+    palette.querySelector(".info").classList.toggle("d-none", !!commandIds.length);
 
     for (const id of commandIds) {
         const command = document.createElement("div");
@@ -233,18 +227,9 @@ async function togglePageTranslation() {
     }
     const detectedLanguages = langState.detectedLanguages;
     if (!detectedLanguages) return;
-    const { docLangTag, userLangTag, isDocLangTagSupported } =
-        detectedLanguages;
-    if (
-        docLangTag &&
-        userLangTag &&
-        isDocLangTagSupported &&
-        docLangTag !== userLangTag
-    ) {
-        actor.translate(
-            { sourceLanguage: docLangTag, targetLanguage: userLangTag },
-            false,
-        );
+    const { docLangTag, userLangTag, isDocLangTagSupported } = detectedLanguages;
+    if (docLangTag && userLangTag && isDocLangTagSupported && docLangTag !== userLangTag) {
+        actor.translate({ sourceLanguage: docLangTag, targetLanguage: userLangTag }, false);
         gBrowser.selectedBrowser.focus();
     }
 }
@@ -260,11 +245,7 @@ async function takeScreenshot(region = "Visible") {
     }
     const blobURL = SSUtils.browserToScreenshotsState.get(browser)?.blobURL;
     if (blobURL) {
-        await SSUtils.copyScreenshotFromBlobURL(
-            blobURL,
-            browser,
-            "PreviewCopy",
-        );
+        await SSUtils.copyScreenshotFromBlobURL(blobURL, browser, "PreviewCopy");
     }
     SSUtils.exit(browser);
 }
@@ -298,14 +279,8 @@ export const commandsList = {
         fn: () => doAction("Browser:Screenshot"),
     },
     preferences: page("Preferences: open", "about:preferences"),
-    preferences_search: page(
-        "Preferences: search engines",
-        "about:preferences#search",
-    ),
-    preferences_privacy: page(
-        "Preferences: privacy & security",
-        "about:preferences#privacy",
-    ),
+    preferences_search: page("Preferences: search engines", "about:preferences#search"),
+    preferences_privacy: page("Preferences: privacy & security", "about:preferences#privacy"),
     preferences_sync: page("Preferences: sync", "about:preferences#sync"),
     translation: page("Translate: open tool", "about:translations#trg=en"),
     downloads: page("Downloads: open", "about:downloads"),

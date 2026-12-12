@@ -19,7 +19,8 @@ function isInViewport(el) {
 
     const { top, left, bottom, right, height, width } = el.getBoundingClientRect();
     return (
-        height && width &&
+        height &&
+        width &&
         top >= 0 &&
         left >= 0 &&
         bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
@@ -42,9 +43,13 @@ export class ZenVimHintsChild extends JSWindowActorChild {
                 this.map[id] = { url: link.href, rect: link.getBoundingClientRect() };
                 i += 1;
             }
-            this.document.addEventListener("scroll", () => {
-                this.sendAsyncMessage("scroll");
-            }, { once: true });
+            this.document.addEventListener(
+                "scroll",
+                () => {
+                    this.sendAsyncMessage("scroll");
+                },
+                { once: true },
+            );
             return this.map;
         }
     }
