@@ -15,7 +15,7 @@ export function getKey(ev) {
     return keys.join("-");
 }
 
-// [focus: { key: callbacks[] }]
+// [focus: { currentKey: { id, string, fn } }], id is focus + "::" + defaultKey
 export const listenerHandlers = {
     "*": {},
     tab: {},
@@ -47,21 +47,18 @@ export async function addKeyListener(focus, keys, fn, string = "") {
 
     for (const key of keys) {
         const id = focus + "::" + key;
-        const override = overrides[id];
-        if (!override) {
-            listenerHandlers[focus][key] = { string, fn };
-        } else {
-            listenerHandlers[focus][overrides[id].shortcut ?? key] = { string: override.string ?? string, fn };
-        }
+        const override = overrides[id] ?? {};
+        listenerHandlers[focus][override.shortcut ?? key] = { id, string: override.string ?? string, fn };
     }
 }
 
 export function replaceKeyListener(focus, oldKey, { newKey, newString }) {
     if (!(oldKey in listenerHandlers[focus])) return;
-    const { string: oldString, fn} = listenerHandlers[focus][oldKey];
-    listenerHandlers[focus][newKey ?? oldKey] = { string: newString ?? oldString, fn };
-    if (newKey !== undefined) {
+    const handler = listenerHandlers[focus][oldKey];
+    if (newString !== undefined) handler.string = newString;
+    if (newKey !== undefined && newKey !== oldKey) {
         delete listenerHandlers[focus][oldKey];
+        listenerHandlers[focus][newKey] = handler;
     }
 }
 

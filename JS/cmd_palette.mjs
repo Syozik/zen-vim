@@ -331,7 +331,7 @@ export function modifyCommand(id, newCmd) {
         replaceKeyListener("tab", oldCommand.shortcut, { newKey: newCmd.shortcut });
         replaceKeyListener("cmd_palette", oldCommand.shortcut, { newKey: newCmd.shortcut });
     } else {
-        registerCommandShortcut(id, newCmd)
+        registerCommandShortcut(id, newCmd);
     }
     Object.assign(commandsList[id], newCmd);
 }

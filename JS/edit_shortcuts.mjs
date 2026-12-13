@@ -118,7 +118,9 @@ function addShortcutsDialog() {
             overrides[id] = overrides[id] ?? {};
             const newValue = dirtyCell.textContent;
 
-            const [focus, key] = id.split("::");
+            const [focus] = id.split("::");
+            const listeners = listenerHandlers[focus] ?? {};
+            const key = Object.keys(listeners).find((k) => listeners[k].id === id);
             if (dirtyCell.matches(".shortcut")) {
                 Object.assign(overrides[id], { shortcut: newValue });
                 if (isCommand) modifyCommand(id, { shortcut: newValue });
@@ -167,7 +169,7 @@ function addShortcutsDialog() {
         for (const [key, handlers] of Object.entries(listeners)) {
             if (key === "*") continue;
             if (handlers.string) {
-                list.push([focus + "::" + key, { string: handlers.string, shortcut: key }, false]);
+                list.push([handlers.id, { string: handlers.string, shortcut: key }, false]);
             }
         }
 
