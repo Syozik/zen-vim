@@ -76,8 +76,6 @@ export function setupSidebar() {
 
     addKeyListener("sidebar", "l", (step = 1) => goWithStep(step));
 
-    addKeyListener("sidebar", "*", stop);
-
     addKeyListener("sidebar", ["d", "shift-d"], deleteSelectedTab, "Delete tab");
 
     addKeyListener(

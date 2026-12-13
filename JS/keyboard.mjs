@@ -33,27 +33,43 @@ export const listenerHandlers = {
  * @param {string} keys - keys[] or a single key.
  * @param {Function} fn - callback .
  */
-export function addKeyListener(focus, keys, fn, string = "") {
+export async function addKeyListener(focus, keys, fn, string = "") {
     if (!Array.isArray(keys)) keys = [keys];
     if (!(focus in listenerHandlers)) {
         listenerHandlers[focus] = {};
     }
 
-    for (const key of [...keys]) {
+    const overrides = await getKeyOverrides();
+    for (const key of keys) {
         const m = key.match(/^ctrl-w (\w)$/);
         if (m) keys.push(`ctrl-w ctrl-${m[1]}`); // ctrl-w h should be the same as ctrl-w ctrl-h
     }
 
-    const cleanups = [];
     for (const key of keys) {
-        if (!(key in listenerHandlers[focus])) {
-            listenerHandlers[focus][key] = new Set();
+        const id = focus + "::" + key;
+        const override = overrides[id];
+        if (!override) {
+            listenerHandlers[focus][key] = { string, fn };
+        } else {
+            listenerHandlers[focus][overrides[id].shortcut ?? key] = { string: override.string ?? string, fn };
         }
-        const obj = { string, fn };
-        listenerHandlers[focus][key].add(obj);
-        cleanups.push(() => listenerHandlers[focus][key].delete(obj));
     }
-    return () => cleanups.forEach((fn) => fn());
+}
+
+export function replaceKeyListener(focus, oldKey, { newKey, newString }) {
+    if (!(oldKey in listenerHandlers[focus])) return;
+    const { string: oldString, fn} = listenerHandlers[focus][oldKey];
+    listenerHandlers[focus][newKey ?? oldKey] = { string: newString ?? oldString, fn };
+    if (newKey !== undefined) {
+        delete listenerHandlers[focus][oldKey];
+    }
+}
+
+export const KEYS_OVERRIDE_KEY = "KEYS_OVERRIDES";
+
+export async function getKeyOverrides() {
+    await SessionStore.promiseInitialized;
+    return JSON.parse(SessionStore.getCustomGlobalValue(KEYS_OVERRIDE_KEY) || "{}");
 }
 
 let holdingKey = null;
@@ -79,7 +95,7 @@ function onKeyDown(ev) {
     };
 
     const globalHandlers = listenerHandlers["*"];
-    if ([...globalHandlers["*"]]?.some(({ fn }) => fn())) {
+    if (globalHandlers["*"]?.fn()) {
         return;
     }
 
@@ -99,22 +115,22 @@ function onKeyDown(ev) {
 
         if (key in globalHandlers) {
             stop();
-            if ([...globalHandlers[key]].some(({ fn }) => fn(multiplier))) {
+            if (globalHandlers[key].fn(multiplier)) {
                 return;
             }
         }
 
-        if (!handlers["*"] || ![...handlers["*"]]?.some(({ fn }) => fn(multiplier))) {
+        if (!handlers["*"] || !handlers["*"]?.fn(multiplier)) {
             if (key in handlers) {
                 stop();
-                [...handlers[key]].some(({ fn }) => fn(multiplier));
+                handlers[key].fn(multiplier);
                 foundKey = true;
                 break;
             }
         }
     }
-    if (handlers["!"] && !foundKey) {
-        [...handlers["!"]]?.some(({ fn }) => fn());
+    if (!foundKey) {
+        handlers["!"]?.fn();
     }
 }
 

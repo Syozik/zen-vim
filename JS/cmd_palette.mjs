@@ -1,10 +1,8 @@
 import { createDialog } from "./dialog.mjs";
 import { getTranslationActor, getUrl, state, doAction } from "./helpers.mjs";
-import { addKeyListener } from "./keyboard.mjs";
+import { addKeyListener, replaceKeyListener } from "./keyboard.mjs";
 
 let palette, input, commandsBlock, selectedIdx, activeCommand, exitDialog;
-
-const commandCleanups = {};
 
 const inputPlaceholder = "Execute a command";
 
@@ -70,13 +68,13 @@ function onCmdInput() {
 
 export const COMMANDS_OVERRIDE_KEY = "COMMANDS_OVERRIDES";
 
-export async function getOverrides() {
+export async function getCommandOverrides() {
     await SessionStore.promiseInitialized;
     return JSON.parse(SessionStore.getCustomGlobalValue(COMMANDS_OVERRIDE_KEY) || "{}");
 }
 
 async function setOverrides() {
-    const overrides = await getOverrides();
+    const overrides = await getCommandOverrides();
     Object.entries(overrides).forEach(([id, newArgs]) => overrideCommand(id, newArgs));
 }
 
@@ -132,7 +130,7 @@ function executeCommand(id) {
         exitDialog();
         return;
     }
-    if (!palette?.isConnected) {
+    if (!palette?.isConnected || activeCommand.classList.contains("d-none")) {
         showCommandPalette();
         input.focus();
         input.value = "";
@@ -318,11 +316,8 @@ export const commandsList = {
 
 export function registerCommandShortcut(id, cmd) {
     if (!cmd.shortcut) return;
-    if (!(id in commandCleanups)) {
-        commandCleanups[id] = [];
-    }
-    commandCleanups[id].push(addKeyListener("tab", cmd.shortcut, () => executeCommand(id)));
-    commandCleanups[id].push(addKeyListener("cmd_pallete", cmd.shortcut, () => executeCommand(id)));
+    addKeyListener("tab", cmd.shortcut, () => executeCommand(id));
+    addKeyListener("cmd_palette", cmd.shortcut, () => executeCommand(id));
 }
 
 export function addCommand(id, command) {
@@ -330,9 +325,13 @@ export function addCommand(id, command) {
     registerCommandShortcut(id, command);
 }
 
-export function cleanupCommand(id) {
-    if (!(id in commandCleanups)) return;
-    for (const fn of commandCleanups[id]) {
-        fn();
+export function modifyCommand(id, newCmd) {
+    const oldCommand = commandsList[id];
+    if (oldCommand.shortcut) {
+        replaceKeyListener("tab", oldCommand.shortcut, { newKey: newCmd.shortcut });
+        replaceKeyListener("cmd_palette", oldCommand.shortcut, { newKey: newCmd.shortcut });
+    } else {
+        registerCommandShortcut(id, newCmd)
     }
+    Object.assign(commandsList[id], newCmd);
 }

@@ -1,14 +1,19 @@
 import {
     addCommand,
-    cleanupCommand,
     COMMANDS_OVERRIDE_KEY,
     commandsList,
-    getOverrides,
-    registerCommandShortcut,
+    getCommandOverrides,
+    modifyCommand,
 } from "./cmd_palette.mjs";
 import { createDialog } from "./dialog.mjs";
 import { h, state } from "./helpers.mjs";
-import { addKeyListener, listenerHandlers } from "./keyboard.mjs";
+import {
+    addKeyListener,
+    getKeyOverrides,
+    KEYS_OVERRIDE_KEY,
+    listenerHandlers,
+    replaceKeyListener,
+} from "./keyboard.mjs";
 
 export function setupSettings() {
     addCommand("zv-shortcuts", {
@@ -21,6 +26,7 @@ export function setupSettings() {
 function createInput(el) {
     if (el.querySelector("input")) return;
     const input = document.createElement("input");
+    const saveBtn = el.closest(".zv-shortcuts").querySelector(".save-btn");
     const originalText = el.textContent;
     el.textContent = "";
     input.value = originalText;
@@ -30,6 +36,12 @@ function createInput(el) {
 
     el.append(input);
     input.focus();
+
+    input.addEventListener("input", () => {
+        if (saveBtn.classList.contains("disabled") && input.value !== originalText) {
+            saveBtn.classList.remove("disabled");
+        }
+    });
 
     const exit = () => {
         input.remove();
@@ -48,19 +60,22 @@ function createInput(el) {
     addKeyListener("shortcut-input", "escape", () => {
         el.textContent = originalText;
         exit();
+        if (!el.closest(".zv-shortcuts").querySelector(".zv-dirty")) {
+            saveBtn.classList.add("disabled");
+        }
     });
 }
 
-function renderCommand(command) {
-    const [id, cmd] = command;
+function renderShortcut(entry) {
+    const [id, cmd, isCommand] = entry;
 
-    const string = h("td", { className: "command-string", textContent: cmd.string });
+    const string = h("td", { className: "string", textContent: cmd.string });
     string.addEventListener("click", () => createInput(string));
 
-    const shortcut = h("td", { className: "command-shortcut", textContent: cmd.shortcut });
+    const shortcut = h("td", { className: "shortcut", textContent: cmd.shortcut });
     shortcut.addEventListener("click", () => createInput(shortcut));
 
-    return h("tr", { className: "command", id }, string, shortcut);
+    return h("tr", { className: `entry ${isCommand ? "command" : ""}`, id }, string, shortcut);
 }
 
 function sort(list) {
@@ -79,35 +94,43 @@ function createBody(title, list) {
     titleTr.append(titleTh);
     body.append(titleTr);
 
-    list.forEach((cmd) => body.append(renderCommand(cmd)));
+    list.forEach((entry) => body.append(renderShortcut(entry)));
     return body;
 }
 
 function addShortcutsDialog() {
     const { dialog, exitDialog } = createDialog();
-    dialog.classList.add("zv-commands");
-    const save = h("button", { className: "save-btn", textContent: "Save" });
+    dialog.classList.add("zv-shortcuts");
+    const save = h("button", { className: "save-btn disabled", textContent: "Save" });
     const close = h("button", { className: "close-btn", textContent: "✕", title: "Close" });
 
-    save.addEventListener("click", () => {
+    save.addEventListener("click", async () => {
         const dirtyCells = dialog.querySelectorAll(".zv-dirty");
         if (!dirtyCells) return;
-        const overrides = getOverrides();
+        const commandOverrides = await getCommandOverrides();
+        const shortcutOverrides = await getKeyOverrides();
+
         for (const dirtyCell of dirtyCells) {
-            const id = dirtyCell.closest(".command").id;
+            const entry = dirtyCell.closest(".entry");
+            const isCommand = entry.classList.contains("command");
+            const overrides = isCommand ? commandOverrides : shortcutOverrides;
+            const id = entry.id;
             overrides[id] = overrides[id] ?? {};
             const newValue = dirtyCell.textContent;
-            if (dirtyCell.matches(".command-shortcut")) {
+
+            const [focus, key] = id.split("::");
+            if (dirtyCell.matches(".shortcut")) {
                 Object.assign(overrides[id], { shortcut: newValue });
-                Object.assign(commandsList[id], { shortcut: newValue });
-                cleanupCommand(id);
-                registerCommandShortcut(id, commandsList[id]);
+                if (isCommand) modifyCommand(id, { shortcut: newValue });
+                else replaceKeyListener(focus, key, { newKey: newValue });
             } else {
                 Object.assign(overrides[id], { string: newValue });
-                Object.assign(commandsList[id], { string: newValue });
+                if (isCommand) modifyCommand(id, { string: newValue });
+                else replaceKeyListener(focus, key, { newString: newValue });
             }
         }
-        SessionStore.setCustomGlobalValue(COMMANDS_OVERRIDE_KEY, JSON.stringify(overrides));
+        SessionStore.setCustomGlobalValue(COMMANDS_OVERRIDE_KEY, JSON.stringify(commandOverrides));
+        SessionStore.setCustomGlobalValue(KEYS_OVERRIDE_KEY, JSON.stringify(shortcutOverrides));
         exitDialog();
     });
     close.addEventListener("click", exitDialog);
@@ -131,22 +154,26 @@ function addShortcutsDialog() {
     row.append(commandShortcut);
     head.append(row);
 
-    const commandsBody = createBody("Palette commands", sort(Object.entries(commandsList)));
+    const list = [];
+    for (const [id, cmd] of Object.entries(commandsList)) {
+        list.push([id, cmd, true]);
+    }
+    const commandsBody = createBody("Palette commands", sort(list));
     table.append(commandsBody);
 
     for (const [focus, listeners] of Object.entries(listenerHandlers)) {
         if (focus === "*") continue;
-        const commands = [];
+        const list = [];
         for (const [key, handlers] of Object.entries(listeners)) {
             if (key === "*") continue;
-            for (const { string } of handlers) {
-                if (string) commands.push({ string, shortcut: key });
+            if (handlers.string) {
+                list.push([focus + "::" + key, { string: handlers.string, shortcut: key }, false]);
             }
         }
 
-        if (commands.length) {
-            // const focusBody = createBody(focus, sort(commands));
-            // table.append(focusBody);
+        if (list.length) {
+            const focusBody = createBody(focus, sort(list));
+            table.append(focusBody);
         }
     }
 }

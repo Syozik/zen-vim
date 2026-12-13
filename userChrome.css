@@ -2,6 +2,11 @@
     display: none !important;
 }
 
+.disabled {
+    opacity: 0.2;
+    cursor: not-allowed !important;
+}
+
 .tabbrowser-tab.zen-vim-active-tab .tab-background {
   outline: 2px solid #7aa2f7 !important;
   outline-offset: -2px;
@@ -204,7 +209,7 @@
     outline: none;
 }
 
-.zv-commands {
+.zv-shortcuts {
     z-index: 100;
     position: fixed;
     top: 15vh;
@@ -269,7 +274,7 @@
             background: color-mix(in srgb, currentColor 12%, transparent) !important;
             font-weight: 600 !important;
 
-            &:hover {
+            &:not(.disabled):hover {
                 background: color-mix(in srgb, currentColor 20%, transparent) !important;
             }
 
@@ -387,7 +392,7 @@
         border-radius: 0 !important;
     }
 
-    & .command-shortcut {
+    & .shortcut {
         white-space: nowrap;
         font-size: 0.85em;
         font-family: monospace;
