@@ -269,6 +269,17 @@
             }
         }
 
+        & > .reset-all-btn {
+            padding: 0 10px !important;
+            background: transparent !important;
+            color: color-mix(in srgb, currentColor 60%, transparent) !important;
+
+            &:hover {
+                background: color-mix(in srgb, currentColor 12%, transparent) !important;
+                color: inherit !important;
+            }
+        }
+
         & > .save-btn {
             padding: 0 14px !important;
             background: color-mix(in srgb, currentColor 12%, transparent) !important;
@@ -304,8 +315,43 @@
         font-weight: 600;
     }
 
-    & thead th:last-child {
+    & thead th:nth-child(2) {
         width: 14rem;
+    }
+
+    & thead th:last-child {
+        width: 3.5rem;
+    }
+
+    & .reset-row-btn {
+        appearance: none !important;
+        box-sizing: border-box !important;
+        width: 26px !important;
+        height: 26px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 6px !important;
+        outline: none !important;
+        background: transparent !important;
+        color: color-mix(in srgb, currentColor 60%, transparent) !important;
+        font: inherit !important;
+        font-size: 1em !important;
+        line-height: 1 !important;
+        cursor: pointer;
+        transition: background 0.1s;
+
+        &:not(.disabled):hover {
+            background: color-mix(in srgb, currentColor 12%, transparent) !important;
+            color: inherit !important;
+        }
+
+        &:focus-visible {
+            outline: 2px solid color-mix(in srgb, currentColor 50%, transparent) !important;
+            outline-offset: 1px;
+        }
     }
 
     & th,
@@ -367,7 +413,7 @@
         }
     }
 
-    & :is(th, td):last-child {
+    & :is(th, td):is(:nth-child(2), :last-child) {
         text-align: center;
     }
 

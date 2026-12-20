@@ -48,7 +48,13 @@ export async function addKeyListener(focus, keys, fn, string = "") {
     for (const key of keys) {
         const id = focus + "::" + key;
         const override = overrides[id] ?? {};
-        listenerHandlers[focus][override.shortcut ?? key] = { id, string: override.string ?? string, fn };
+        listenerHandlers[focus][override.shortcut ?? key] = {
+            id,
+            string: override.string ?? string,
+            fn,
+            defaultKey: key,
+            defaultString: string,
+        };
     }
 }
 
@@ -61,6 +67,29 @@ export function replaceKeyListener(focus, oldKey, { newKey, newString }) {
         listenerHandlers[focus][newKey] = handler;
     }
 }
+
+export function findListenerKey(focus, id) {
+    return Object.keys(listenerHandlers[focus] ?? {}).find((key) => listenerHandlers[focus][key].id === id);
+}
+
+export function resetKeyListener(focus, id) {
+    const key = findListenerKey(focus, id);
+    if (key === undefined) return;
+    const handler = listenerHandlers[focus][key];
+    if (handler.defaultKey === undefined) return;
+    handler.string = handler.defaultString;
+    if (handler.defaultKey !== key) {
+        delete listenerHandlers[focus][key];
+        listenerHandlers[focus][handler.defaultKey] = handler;
+    }
+}
+
+export function removeKeyListener(focus, id) {
+    const key = findListenerKey(focus, id);
+    if (key !== undefined) delete listenerHandlers[focus][key];
+}
+
+
 
 export const KEYS_OVERRIDE_KEY = "KEYS_OVERRIDES";
 
