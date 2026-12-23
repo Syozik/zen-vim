@@ -87,7 +87,7 @@ function overrideCommand(id, newArgs) {
 export async function setupCommandPalette() {
     addKeyListener(
         "tab",
-        ["ctrl-shift-:", "ctrl-shift-p"],
+        ["ctrl-shift-:", "ctrl-shift-,"],
         () => {
             showCommandPalette();
             return true;
