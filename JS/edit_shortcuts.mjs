@@ -1,18 +1,23 @@
 import {
     addCommand,
+    commandDefaults,
     COMMANDS_OVERRIDE_KEY,
     commandsList,
     getCommandOverrides,
     modifyCommand,
+    resetAllCommands,
+    resetCommand,
 } from "./cmd_palette.mjs";
 import { createDialog } from "./dialog.mjs";
 import { h, state } from "./helpers.mjs";
 import {
     addKeyListener,
+    findListenerKey,
     getKeyOverrides,
     KEYS_OVERRIDE_KEY,
     listenerHandlers,
     replaceKeyListener,
+    resetKeyListener,
 } from "./keyboard.mjs";
 
 export function setupSettings() {
@@ -66,6 +71,10 @@ function createInput(el) {
     });
 }
 
+function createResetBtn() {
+    return h("button", { className: "reset-row-btn", textContent: "⟲", title: "Reset to default" });
+}
+
 function renderShortcut(entry) {
     const [id, cmd, isCommand] = entry;
 
@@ -75,7 +84,11 @@ function renderShortcut(entry) {
     const shortcut = h("td", { className: "shortcut", textContent: cmd.shortcut });
     shortcut.addEventListener("click", () => createInput(shortcut));
 
-    return h("tr", { className: `entry ${isCommand ? "command" : ""}`, id }, string, shortcut);
+    const reset = createResetBtn();
+    reset.dataset.isCommand = isCommand ? "true" : "";
+    const resetCell = h("td", { className: "reset" }, reset);
+
+    return h("tr", { className: `entry ${isCommand ? "command" : ""}`, id }, string, shortcut, resetCell);
 }
 
 function sort(list) {
@@ -88,7 +101,7 @@ function createBody(title, list) {
     const titleTr = document.createElement("tr");
     titleTr.className = "title-row";
     const titleTh = document.createElement("th");
-    titleTh.setAttribute("colspan", 2);
+    titleTh.setAttribute("colspan", 3);
     titleTh.setAttribute("scope", "colgroup");
     titleTh.textContent = title;
     titleTr.append(titleTh);
@@ -98,10 +111,59 @@ function createBody(title, list) {
     return body;
 }
 
-function addShortcutsDialog() {
+function resetRow(row) {
+    const id = row.id;
+    const isCommand = row.classList.contains("command");
+    const stringCell = row.querySelector(".string");
+    const shortcutCell = row.querySelector(".shortcut");
+    if (isCommand) {
+        resetCommand(id);
+        const defaults = commandDefaults[id] ?? {};
+        stringCell.textContent = defaults.string ?? "";
+        shortcutCell.textContent = defaults.shortcut ?? "";
+    } else {
+        const [focus, defaultKey] = id.split("::");
+        const hasDefault = findListenerKey(focus, id) !== undefined;
+        if (hasDefault) {
+            resetKeyListener(focus, id);
+            const currentKey = findListenerKey(focus, id);
+            const handler = listenerHandlers[focus][currentKey] ?? {};
+            stringCell.textContent = handler.string ?? "";
+            shortcutCell.textContent = currentKey ?? "";
+        } else {
+            const originalKey = defaultKey ?? "";
+            stringCell.textContent = "";
+            shortcutCell.textContent = originalKey;
+        }
+    }
+    stringCell.classList.remove("zv-dirty");
+    shortcutCell.classList.remove("zv-dirty");
+    row.querySelector(".reset-row-btn")?.classList.add("disabled");
+}
+
+function resetAllRows(dialog) {
+    resetAllCommands();
+    dialog.querySelectorAll(".entry").forEach(resetRow);
+    SessionStore.setCustomGlobalValue(COMMANDS_OVERRIDE_KEY, "{}");
+    SessionStore.setCustomGlobalValue(KEYS_OVERRIDE_KEY, "{}");
+    dialog.querySelector(".save-btn")?.classList.add("disabled");
+}
+
+function updateResetButtons(dialog, commandOverrides, shortcutOverrides) {
+    for (const row of dialog.querySelectorAll(".entry")) {
+        const overrides = row.classList.contains("command") ? commandOverrides : shortcutOverrides;
+        const btn = row.querySelector(".reset-row-btn");
+        btn?.classList.toggle("disabled", !overrides[row.id]);
+    }
+    const hasOverrides = Object.keys(commandOverrides).length + Object.keys(shortcutOverrides).length > 0;
+    dialog.querySelector(".reset-all-btn")?.classList.toggle("disabled", !hasOverrides);
+}
+
+async function addShortcutsDialog() {
     const { dialog, exitDialog } = createDialog();
     dialog.classList.add("zv-shortcuts");
     const save = h("button", { className: "save-btn disabled", textContent: "Save" });
+    const resetAll = h("button", { className: "reset-all-btn", textContent: "Reset all" });
     const close = h("button", { className: "close-btn", textContent: "✕", title: "Close" });
 
     save.addEventListener("click", async () => {
@@ -138,7 +200,7 @@ function addShortcutsDialog() {
     close.addEventListener("click", exitDialog);
 
     const title = h("span", { className: "title", textContent: "Shortcuts" });
-    dialog.append(h("div", { className: "header" }, title, save, close));
+    dialog.append(h("div", { className: "header" }, title, save, resetAll, close));
 
     const table = document.createElement("table");
     table.className = "content";
@@ -152,8 +214,9 @@ function addShortcutsDialog() {
     commandString.textContent = "Command";
     const commandShortcut = document.createElement("th");
     commandShortcut.textContent = "Shortcut";
-    row.append(commandString);
-    row.append(commandShortcut);
+    const resetTh = document.createElement("th");
+    resetTh.textContent = "";
+    row.append(commandString, commandShortcut, resetTh);
     head.append(row);
 
     const list = [];
@@ -178,4 +241,34 @@ function addShortcutsDialog() {
             table.append(focusBody);
         }
     }
+
+    const commandOverrides = await getCommandOverrides();
+    const shortcutOverrides = await getKeyOverrides();
+    updateResetButtons(dialog, commandOverrides, shortcutOverrides);
+
+    table.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".reset-row-btn");
+        if (!btn || btn.classList.contains("disabled")) return;
+        const entry = btn.closest(".entry");
+        const isCommand = btn.dataset.isCommand === "true";
+        const overrides = isCommand ? commandOverrides : shortcutOverrides;
+        resetRow(entry);
+        delete overrides[entry.id];
+        SessionStore.setCustomGlobalValue(
+            isCommand ? COMMANDS_OVERRIDE_KEY : KEYS_OVERRIDE_KEY,
+            JSON.stringify(overrides),
+        );
+        updateResetButtons(dialog, commandOverrides, shortcutOverrides);
+        if (!dialog.querySelector(".zv-dirty")) {
+            save.classList.add("disabled");
+        }
+    });
+
+    resetAll.addEventListener("click", () => {
+        if (resetAll.classList.contains("disabled")) return;
+        resetAllRows(dialog);
+        for (const key of Object.keys(commandOverrides)) delete commandOverrides[key];
+        for (const key of Object.keys(shortcutOverrides)) delete shortcutOverrides[key];
+        updateResetButtons(dialog, commandOverrides, shortcutOverrides);
+    });
 }

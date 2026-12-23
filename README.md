@@ -111,6 +111,7 @@ To move between commands in the palette use arrows or ctrl-n/ctrl-p.
 Commands in the palette are ordered: you last used command is at the top.
 
 To change a command's shortcut, run `Zen-Vim shortcuts: edit` from the palette, click the shortcut, type a new one and press Save.
+Use the reset button on a row to restore its defaults, or `Reset all` in the dialog header to restore everything.
 
 Shortcuts when glance is open:
 

@@ -1,6 +1,6 @@
 import { createDialog } from "./dialog.mjs";
 import { getTranslationActor, getUrl, state, doAction } from "./helpers.mjs";
-import { addKeyListener, replaceKeyListener } from "./keyboard.mjs";
+import { addKeyListener, removeKeyListener, replaceKeyListener } from "./keyboard.mjs";
 
 let palette, input, commandsBlock, selectedIdx, activeCommand, exitDialog;
 
@@ -320,8 +320,13 @@ export function registerCommandShortcut(id, cmd) {
     addKeyListener("cmd_palette", cmd.shortcut, () => executeCommand(id));
 }
 
+export const commandDefaults = Object.fromEntries(
+    Object.entries(commandsList).map(([id, cmd]) => [id, { string: cmd.string, shortcut: cmd.shortcut }]),
+);
+
 export function addCommand(id, command) {
     commandsList[id] = command;
+    commandDefaults[id] ??= { string: command.string, shortcut: command.shortcut };
     registerCommandShortcut(id, command);
 }
 
@@ -334,4 +339,23 @@ export function modifyCommand(id, newCmd) {
         registerCommandShortcut(id, newCmd);
     }
     Object.assign(commandsList[id], newCmd);
+}
+
+export function resetCommand(id) {
+    const defaults = commandDefaults[id];
+    if (!defaults) return;
+    const current = commandsList[id];
+    if (current?.shortcut) {
+        removeKeyListener("tab", id);
+        removeKeyListener("cmd_palette", id);
+    }
+    commandsList[id].string = defaults.string;
+    commandsList[id].shortcut = defaults.shortcut;
+    registerCommandShortcut(id, commandsList[id]);
+}
+
+export function resetAllCommands() {
+    for (const id of Object.keys(commandsList)) {
+        resetCommand(id);
+    }
 }
