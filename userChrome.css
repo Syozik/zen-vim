@@ -54,10 +54,12 @@
 }
 
 .zen-vim-fold-btn {
+    /* After the close button, which only takes up space on hover: the caret must not shift. */
+    order: 1;
     flex-shrink: 0;
     width: 16px;
     height: 16px;
-    margin-inline-end: 4px;
+    margin-inline-start: 4px;
     border-radius: 4px;
     cursor: pointer;
     opacity: 0.6;
