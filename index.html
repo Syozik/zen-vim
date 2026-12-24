@@ -611,6 +611,29 @@
                             stays.
                         </td>
                     </tr>
+                    <tr>
+                        <td><kbd>&gt;</kbd> <kbd>&gt;</kbd></td>
+                        <td>
+                            Indent the tab: nest it under the tab above. Its
+                            nested tabs stay behind and move up one level.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><kbd>&gt;</kbd> <kbd>s</kbd></td>
+                        <td>Indent the tab together with its nested tabs.</td>
+                    </tr>
+                    <tr>
+                        <td><kbd>&lt;</kbd> <kbd>&lt;</kbd></td>
+                        <td>
+                            Unindent the tab: move it out of its parent, below
+                            the parent's other tabs. Its nested tabs stay behind
+                            and move up one level.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><kbd>&lt;</kbd> <kbd>s</kbd></td>
+                        <td>Unindent the tab together with its nested tabs.</td>
+                    </tr>
                 </table>
             </div>
 
@@ -638,8 +661,12 @@
                     tabs back too.
                 </li>
                 <li>
-                    A dragged tab lands at the top level, and its nested tabs
-                    move up one level.
+                    Drop a tab on the middle of another tab to nest it there.
+                    Holding it there makes Zen split the two tabs instead.
+                </li>
+                <li>
+                    Dropped anywhere else, a tab lands at the top level. Either
+                    way, its nested tabs stay behind and move up one level.
                 </li>
                 <li>
                     Pinned tabs and essentials stay flat. Tabs opened from them
