@@ -109,7 +109,9 @@ export function setupTree() {
             e.stopPropagation();
             toggleFold(tab);
         });
-        tab.querySelector(".tab-content").prepend(btn);
+        // In a split group the right edge belongs to the last tab.
+        const host = tab.tabs?.at(-1) ?? tab;
+        host.querySelector(".tab-content").append(btn);
     }
 
     function onNewTabOpen(e) {
