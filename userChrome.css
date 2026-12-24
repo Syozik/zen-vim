@@ -7,7 +7,7 @@
     cursor: not-allowed !important;
 }
 
-.tabbrowser-tab.zen-vim-active-tab .tab-background {
+.tabbrowser-tab:is(.zen-vim-active-tab, .zen-vim-drop-parent) .tab-background {
   outline: 2px solid #7aa2f7 !important;
   outline-offset: -2px;
 }

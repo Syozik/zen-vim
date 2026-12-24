@@ -86,7 +86,13 @@ In tab browsing mode:
 | `Escape`  | Exit                                                      |
 | `p`       | Move nested tab one level higher                          |
 | `t`       | Move nested tab to the top                                |
+| `> >`     | Indent tab (nest it under the tab above)                  |
+| `> s`     | Indent tab together with its nested tabs                  |
+| `< <`     | Unindent tab                                              |
+| `< s`     | Unindent tab together with its nested tabs                |
 | `q`       | Hide sidebar (toggle compact mode)                        |
+
+You can also drop a tab on the middle of another tab to nest it there.
 
 By default, the normal click to close a tab doesn't close its children.
 To close children as well - hold Shift while closing the tab.

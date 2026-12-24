@@ -55,6 +55,36 @@ function updateTab(tab) {
     }
 }
 
+function getSubtree(tab) {
+    const subtree = [tab];
+    let nextTab = tab.nextElementSibling;
+    while (nextTab && getDepth(nextTab) > getDepth(tab)) {
+        subtree.push(nextTab);
+        nextTab = nextTab.nextElementSibling;
+    }
+    return subtree;
+}
+
+function leaveChildren(tab) {
+    unfold(tab);
+    promoteChildren(tab);
+}
+
+function unfold(t) {
+    const tab = t.closest("tab-group") ?? t;
+    if (tab.classList.contains("folded")) toggleFold(tab);
+}
+
+// The middle half of a tab nests, the edges are left for reordering.
+function getDropParent(e, draggedTab) {
+    const target = e.target.closest?.(".tabbrowser-tab:not([pinned], [zen-glance-tab])");
+    if (!target || target === draggedTab) return null;
+    if (draggedTab.multiselected || draggedTab.closest("tab-group")) return null;
+    const { top, height } = target.getBoundingClientRect();
+    const position = (e.clientY - top) / height;
+    return position > 0.25 && position < 0.75 ? target : null;
+}
+
 function waitForTabRemoval(tab, timeout = 2000) {
     return new Promise((resolve) => {
         if (!tab.isConnected) return resolve();
@@ -112,10 +142,41 @@ export function setupTree() {
         tab.querySelector(".tab-content").prepend(btn);
     }
 
-    function onNewTabOpen(e) {
-        const newTab = e.target;
-        const parent = newTab.openerTab;
-        if (!parent || parent.pinned) return;
+    function indentTab(withChildren) {
+        if (state.currentTab.pinned) return;
+        const tab = state.currentTab.closest("tab-group") ?? state.currentTab;
+        const depth = getDepth(tab);
+        let sibling = tab.previousElementSibling;
+        while (sibling && getDepth(sibling) > depth) {
+            sibling = sibling.previousElementSibling;
+        }
+        // Zen keeps an invisible empty tab and buttons next to the real tabs.
+        if (!(sibling?.tabs?.[0] ?? sibling)?.visible || getDepth(sibling) < depth) return;
+        if (!withChildren) leaveChildren(tab);
+        getSubtree(tab).forEach((t) => setDepth(t, getDepth(t) + 1));
+        makeTabFoldable(sibling);
+        unfold(sibling);
+    }
+
+    function unindentTab(withChildren) {
+        if (state.currentTab.pinned) return;
+        const tab = state.currentTab.closest("tab-group") ?? state.currentTab;
+        const depth = getDepth(tab);
+        if (!depth) return;
+        if (!withChildren) leaveChildren(tab);
+        const subtree = getSubtree(tab);
+        const prevTab = tab.previousElementSibling;
+        // Siblings below would become children of the tab, so it moves past them.
+        let lastSibling = subtree.at(-1);
+        while (getDepth(lastSibling.nextElementSibling) >= depth) {
+            lastSibling = lastSibling.nextElementSibling;
+        }
+        subtree.forEach((t) => setDepth(t, getDepth(t) - 1));
+        if (lastSibling !== subtree.at(-1)) gBrowser.moveTabsAfter(subtree, lastSibling);
+        updateTab(prevTab);
+    }
+
+    function nestUnder(newTab, parent) {
         const tabs = gBrowser.tabs.filter((t) => t !== newTab);
         let parentIdx = tabs.indexOf(parent);
         if (parent.closest("tab-group")) {
@@ -126,7 +187,14 @@ export function setupTree() {
         const parentLevel = getDepth(parent);
         setDepth(newTab, parentLevel + 1);
         makeTabFoldable(parent);
-        e.target.addEventListener("dragstart", onDragStart);
+    }
+
+    function onNewTabOpen(e) {
+        const newTab = e.target;
+        newTab.addEventListener("dragstart", onDragStart);
+        const parent = newTab.openerTab;
+        if (!parent || parent.pinned) return;
+        nestUnder(newTab, parent);
     }
 
     function onTabMove(e) {
@@ -194,12 +262,21 @@ export function setupTree() {
         let nextTab = tab.nextElementSibling;
         if (prevTab && prevTabDepth < getDepth(tab)) {
             if (!nextTab || getDepth(nextTab) <= prevTabDepth) {
-                tab.addEventListener("dragend", () => {
-                    makeTabNotFoldable(prevTab);
-                });
+                tab.addEventListener("dragend", () => makeTabNotFoldable(prevTab), { once: true });
             }
         }
-        tab.addEventListener("dragend", () => {
+
+        let dropParent = null;
+        const onDragOver = (ev) => {
+            dropParent?.classList.remove("zen-vim-drop-parent");
+            dropParent = getDropParent(ev, tab);
+            dropParent?.classList.add("zen-vim-drop-parent");
+        };
+        window.addEventListener("dragover", onDragOver, true);
+
+        const onDragEnd = (ev) => {
+            window.removeEventListener("dragover", onDragOver, true);
+            dropParent?.classList.remove("zen-vim-drop-parent");
             setDepth(tab, 0);
             makeTabNotFoldable(tab);
             while (nextTab && getDepth(nextTab) > tabDepth) {
@@ -207,8 +284,45 @@ export function setupTree() {
                 setDepth(nextTab, getDepth(nextTab) - 1);
                 nextTab = nextTab.nextElementSibling;
             }
-        });
+            const { dropEffect, mozUserCancelled } = ev.dataTransfer;
+            const isMoved = dropEffect === "move" && !mozUserCancelled;
+            // Holding the tab long enough makes Zen split the two tabs instead.
+            const isSplit = tab.closest("tab-group");
+            if (dropParent && isMoved && !isSplit) {
+                nestUnder(tab, dropParent);
+                unfold(dropParent);
+            }
+        };
+        tab.addEventListener("dragend", onDragEnd, { once: true });
     }
+
+    // Without the reset, the second ">" would also start the next ">>".
+    const onShiftKey = (fn, withChildren) => () => {
+        state.pressedHistory = [];
+        fn(withChildren);
+    };
+    addKeyListener("sidebar", "shift-> shift->", onShiftKey(indentTab, false), "Indent tab");
+    addKeyListener(
+        "sidebar",
+        "shift-> s",
+        onShiftKey(indentTab, true),
+        "Indent tab with its children",
+    );
+    // "<" needs no shift on some layouts.
+    addKeyListener(
+        "sidebar",
+        ["shift-< shift-<", "< <"],
+        onShiftKey(unindentTab, false),
+        "Unindent tab",
+    );
+    addKeyListener(
+        "sidebar",
+        ["shift-< s", "< s"],
+        onShiftKey(unindentTab, true),
+        "Unindent tab with its children",
+    );
+    // Keeps the first key from reaching the page, Vimium uses << and >> too.
+    addKeyListener("sidebar", ["shift->", "shift-<", "<"], () => {});
 
     addKeyListener(
         "sidebar",
